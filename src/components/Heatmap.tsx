@@ -24,19 +24,19 @@ export const Heatmap: React.FC<HeatmapProps> = ({
   }, [data]);
 
   const getCellBg = (bb: number | undefined) => {
-    if (bb === undefined || Math.abs(bb) < 0.01) return '#1a1e29';
+    if (bb === undefined || Math.abs(bb) < 0.01) return '#171921';
     const ratio = Math.min(1, Math.max(0.18, Math.abs(bb) / maxAbs));
     if (bb > 0) {
-      return `rgba(16, 185, 129, ${(0.18 + ratio * 0.65).toFixed(2)})`;
+      return `rgba(16, 185, 129, ${(0.16 + ratio * 0.48).toFixed(2)})`;
     }
-    return `rgba(239, 68, 68, ${(0.15 + ratio * 0.55).toFixed(2)})`;
+    return `rgba(239, 68, 68, ${(0.14 + ratio * 0.42).toFixed(2)})`;
   };
 
   return (
     <div
       style={{
         backgroundColor: '#12141a',
-        border: '1px solid #222631',
+        border: '1px solid rgba(255,255,255,0.07)',
         borderRadius: 8,
         padding: '12px 14px',
         display: 'flex',

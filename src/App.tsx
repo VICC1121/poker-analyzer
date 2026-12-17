@@ -21,6 +21,7 @@ import { HandsPage } from './components/HandsPage';
 import { HandReplayer } from './components/HandReplayer';
 import { UploadsView } from './components/UploadsView';
 import { UploadDrawer } from './components/UploadDrawer';
+import { DateRangePicker } from './components/DateRangePicker';
 import {
   Layers,
   LineChart,
@@ -314,20 +315,10 @@ export const App: React.FC = () => {
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <input
-                  type="date"
-                  value={filters.dateFrom}
-                  onChange={(e) => setFilters((f) => ({ ...f, dateFrom: e.target.value }))}
-                  style={dateInputStyle}
-                  title="From Date"
-                />
-                <span style={{ color: '#64748b' }}>-</span>
-                <input
-                  type="date"
-                  value={filters.dateTo}
-                  onChange={(e) => setFilters((f) => ({ ...f, dateTo: e.target.value }))}
-                  style={dateInputStyle}
-                  title="To Date"
+                <DateRangePicker
+                  dateFrom={filters.dateFrom}
+                  dateTo={filters.dateTo}
+                  onChange={(from, to) => setFilters((f) => ({ ...f, dateFrom: from, dateTo: to }))}
                 />
 
                 <button
@@ -581,29 +572,21 @@ const NavButton: React.FC<{
       padding: '10px 4px',
       borderRadius: 8,
       border: 'none',
+      borderLeft: active ? '2px solid #22c55e' : '2px solid transparent',
       cursor: 'pointer',
-      backgroundColor: active ? '#1b202c' : 'transparent',
-      color: active ? '#22c55e' : '#64748b',
+      backgroundColor: active ? 'rgba(255,255,255,0.05)' : 'transparent',
+      color: active ? '#22c55e' : '#6b7280',
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
       gap: 4,
+      transition: 'all 0.15s',
     }}
   >
     {icon}
     <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: 0.4 }}>{label}</span>
   </button>
 );
-
-const dateInputStyle: React.CSSProperties = {
-  backgroundColor: '#14171f',
-  border: '1px solid #222736',
-  borderRadius: 6,
-  padding: '5px 8px',
-  color: '#cbd5e1',
-  fontSize: 12,
-  colorScheme: 'dark',
-};
 
 const chipStyle: React.CSSProperties = {
   display: 'inline-flex',

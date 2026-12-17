@@ -10,8 +10,9 @@ function createWindow() {
     height: 920,
     minWidth: 1120,
     minHeight: 720,
-    backgroundColor: '#0e1015',
+    backgroundColor: '#0b0c10',
     title: 'Poker Analyzer',
+    icon: path.join(__dirname, '../electron/icon.png'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
