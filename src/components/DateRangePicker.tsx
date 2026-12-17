@@ -196,6 +196,8 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
         {/* Days grid */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', rowGap: 2 }}>
           {cells.map((c) => {
+            const isFuture = c.iso > todayIso;
+            const clickable = c.inMonth && !isFuture;
             const isStart = c.inMonth && dateFrom === c.iso;
             const isEnd = c.inMonth && effectiveTo === c.iso;
             const inRange =
@@ -209,21 +211,14 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
             return (
               <div
                 key={c.iso}
-                onMouseEnter={() => c.inMonth && setHoverIso(c.iso)}
+                onMouseEnter={() => clickable && setHoverIso(c.iso)}
                 onMouseLeave={() => setHoverIso(null)}
-                onClick={() => c.inMonth && handleDayClick(c.iso)}
+                onClick={() => clickable && handleDayClick(c.iso)}
                 style={{
                   height: 32,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  backgroundColor: inRange
-                    ? 'rgba(255, 255, 255, 0.08)'
-                    : isStart && effectiveTo && effectiveTo !== dateFrom
-                    ? 'linear-gradient(90deg, transparent 50%, rgba(255,255,255,0.08) 50%)'
-                    : isEnd && dateFrom && effectiveTo !== dateFrom
-                    ? 'linear-gradient(90deg, rgba(255,255,255,0.08) 50%, transparent 50%)'
-                    : 'transparent',
                   background:
                     inRange
                       ? 'rgba(255, 255, 255, 0.08)'
@@ -232,7 +227,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                       : isEnd && dateFrom && effectiveTo !== dateFrom
                       ? 'linear-gradient(90deg, rgba(255,255,255,0.08) 50%, transparent 50%)'
                       : 'transparent',
-                  cursor: c.inMonth ? 'pointer' : 'default',
+                  cursor: clickable ? 'pointer' : 'default',
                 }}
               >
                 <span
@@ -250,8 +245,8 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                     color:
                       isStart || isEnd
                         ? '#052e16'
-                        : !c.inMonth
-                        ? '#4b5563'
+                        : !c.inMonth || isFuture
+                        ? 'rgba(156, 163, 175, 0.35)'
                         : '#e5e7eb',
                     border:
                       isToday && !isStart && !isEnd

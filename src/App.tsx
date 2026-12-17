@@ -20,7 +20,6 @@ import { HandsList } from './components/HandsList';
 import { HandsPage } from './components/HandsPage';
 import { HandReplayer } from './components/HandReplayer';
 import { UploadsView } from './components/UploadsView';
-import { UploadDrawer } from './components/UploadDrawer';
 import { DateRangePicker } from './components/DateRangePicker';
 import {
   Layers,
@@ -53,7 +52,7 @@ export const App: React.FC = () => {
   const [filters, setFilters] = useState<FilterState>(INITIAL_FILTER);
   const [breakdownTab, setBreakdownTab] = useState<BreakdownTab>('Position');
   const [activeHand, setActiveHand] = useState<ParsedHand | null>(null);
-  const [uploadDrawerOpen, setUploadDrawerOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const storageReady = useRef(false);
 
   useEffect(() => {
@@ -78,6 +77,7 @@ export const App: React.FC = () => {
           setHands(saved);
         }
         storageReady.current = true;
+        setIsLoading(false);
       }
     })();
     return () => {
@@ -128,8 +128,8 @@ export const App: React.FC = () => {
     setNav('results');
   };
 
-  const handleOpenUploadDrawer = () => {
-    setUploadDrawerOpen(true);
+  const handleGoUpload = () => {
+    setNav('uploads');
   };
 
   const handleToggleBreakdownKey = (key: string) => {
@@ -267,11 +267,24 @@ export const App: React.FC = () => {
 
       {/* Main Content */}
       <main style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0, overflow: 'hidden' }}>
-        {nav === 'uploads' ? (
+        {isLoading ? (
+          <div
+            style={{
+              flex: 1,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: '#9ca3af',
+              fontSize: 13,
+              fontWeight: 600,
+            }}
+          >
+            Loading hands...
+          </div>
+        ) : nav === 'uploads' ? (
           <UploadsView
             hands={hands}
             onImportTexts={handleImportTexts}
-            onOpenUploadDrawer={handleOpenUploadDrawer}
             onDeleteByDays={handleDeleteByDays}
             onGoResults={() => setNav('results')}
           />
@@ -322,7 +335,7 @@ export const App: React.FC = () => {
                 />
 
                 <button
-                  onClick={handleOpenUploadDrawer}
+                  onClick={handleGoUpload}
                   style={{
                     backgroundColor: '#22c55e',
                     border: 'none',
@@ -459,7 +472,7 @@ export const App: React.FC = () => {
                   Import your `.txt` hand history files to view your Results graph, Breakdown stats, 13×13 Heatmap, and Hand Replayer.
                 </div>
                 <button
-                  onClick={handleOpenUploadDrawer}
+                  onClick={handleGoUpload}
                   style={{
                     marginTop: 6,
                     background: 'linear-gradient(90deg, #22c55e, #16a34a)',
@@ -476,7 +489,7 @@ export const App: React.FC = () => {
                   }}
                 >
                   <Upload size={16} />
-                  Upload .txt Files
+                  Upload Hand History
                 </button>
               </div>
             ) : nav === 'results' ? (
@@ -548,13 +561,6 @@ export const App: React.FC = () => {
           onDeleteHand={handleDeleteHand}
         />
       )}
-
-      {/* Slide-over Upload Drawer */}
-      <UploadDrawer
-        open={uploadDrawerOpen}
-        onClose={() => setUploadDrawerOpen(false)}
-        onImportTexts={handleImportTexts}
-      />
     </div>
   );
 };

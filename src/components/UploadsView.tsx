@@ -5,10 +5,11 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  FileText,
   FileUp,
+  FolderOpen,
   Layers,
   Trash2,
-  Upload,
 } from 'lucide-react';
 
 export interface ImportedFileLog {
@@ -20,7 +21,6 @@ export interface ImportedFileLog {
 interface UploadsViewProps {
   hands: ParsedHand[];
   onImportTexts: (files: { name: string; content: string }[]) => void;
-  onOpenUploadDrawer: () => void;
   onDeleteByDays: (days: string[]) => void;
   onGoResults: () => void;
 }
@@ -38,7 +38,6 @@ interface DayGroupRow {
 export const UploadsView: React.FC<UploadsViewProps> = ({
   hands,
   onImportTexts,
-  onOpenUploadDrawer,
   onDeleteByDays,
   onGoResults,
 }) => {
@@ -48,6 +47,7 @@ export const UploadsView: React.FC<UploadsViewProps> = ({
   const [page, setPage] = useState(0);
   const pageSize = 25;
   const inputRef = useRef<HTMLInputElement>(null);
+  const folderInputRef = useRef<HTMLInputElement>(null);
 
   const extractZipBase64 = async (base64: string): Promise<{ name: string; content: string }[]> => {
     const zip = await JSZip.loadAsync(base64, { base64: true });
@@ -132,6 +132,28 @@ export const UploadsView: React.FC<UploadsViewProps> = ({
       if (loaded.length > 0) onImportTexts(loaded);
     } else {
       inputRef.current?.click();
+    }
+  };
+
+  const handleOpenFolder = async () => {
+    const api = (window as unknown as {
+      electronAPI?: {
+        openHandFolder?: () => Promise<{ name: string; content: string; isZip?: boolean; base64?: string }[]>;
+      };
+    }).electronAPI;
+    if (api?.openHandFolder) {
+      const files = await api.openHandFolder();
+      const loaded: { name: string; content: string }[] = [];
+      for (const f of files) {
+        if (f.isZip && f.base64) {
+          loaded.push(...(await extractZipBase64(f.base64)));
+        } else if (f.content) {
+          loaded.push({ name: f.name, content: f.content });
+        }
+      }
+      if (loaded.length > 0) onImportTexts(loaded);
+    } else {
+      folderInputRef.current?.click();
     }
   };
 
@@ -262,7 +284,26 @@ export const UploadsView: React.FC<UploadsViewProps> = ({
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button
-            onClick={onOpenUploadDrawer}
+            onClick={handleOpenPicker}
+            style={{
+              backgroundColor: '#1a1d26',
+              border: '1px solid #2b303e',
+              color: '#e5e7eb',
+              borderRadius: 6,
+              padding: '7px 12px',
+              cursor: 'pointer',
+              fontWeight: 600,
+              fontSize: 12,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+            }}
+          >
+            <FileText size={14} />
+            Pick a File
+          </button>
+          <button
+            onClick={handleOpenFolder}
             style={{
               backgroundColor: '#22c55e',
               border: 'none',
@@ -277,14 +318,23 @@ export const UploadsView: React.FC<UploadsViewProps> = ({
               gap: 6,
             }}
           >
-            <Upload size={14} />
-            Upload
+            <FolderOpen size={14} />
+            Pick a Folder
           </button>
           <input
             ref={inputRef}
             type="file"
             multiple
             accept=".txt,.zip"
+            style={{ display: 'none' }}
+            onChange={(e) => handleDropFiles(e.target.files)}
+          />
+          <input
+            ref={folderInputRef}
+            type="file"
+            // @ts-expect-error webkitdirectory is supported in Chromium
+            webkitdirectory=""
+            multiple
             style={{ display: 'none' }}
             onChange={(e) => handleDropFiles(e.target.files)}
           />
