@@ -124,3 +124,28 @@ ipcMain.handle('dialog:openFolder', async () => {
   }
   return out;
 });
+
+const getStoragePath = () => path.join(app.getPath('userData'), 'hands.json');
+
+ipcMain.handle('storage:loadHands', async () => {
+  try {
+    const sp = getStoragePath();
+    if (!fs.existsSync(sp)) return [];
+    const raw = fs.readFileSync(sp, 'utf-8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+});
+
+ipcMain.handle('storage:saveHands', async (_event, hands: unknown[]) => {
+  try {
+    const sp = getStoragePath();
+    fs.mkdirSync(path.dirname(sp), { recursive: true });
+    fs.writeFileSync(sp, JSON.stringify(hands), 'utf-8');
+    return true;
+  } catch {
+    return false;
+  }
+});

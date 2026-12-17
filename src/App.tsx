@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FilterState,
   ParsedHand,
@@ -53,6 +53,52 @@ export const App: React.FC = () => {
   const [breakdownTab, setBreakdownTab] = useState<BreakdownTab>('Position');
   const [activeHand, setActiveHand] = useState<ParsedHand | null>(null);
   const [uploadDrawerOpen, setUploadDrawerOpen] = useState(false);
+  const storageReady = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const api = (window as unknown as {
+        electronAPI?: { loadHands?: () => Promise<ParsedHand[]> };
+      }).electronAPI;
+      let saved: ParsedHand[] = [];
+      if (api?.loadHands) {
+        saved = await api.loadHands();
+      } else {
+        try {
+          const raw = localStorage.getItem('poker_analyzer_hands');
+          if (raw) saved = JSON.parse(raw);
+        } catch {
+          saved = [];
+        }
+      }
+      if (!cancelled) {
+        if (Array.isArray(saved) && saved.length > 0) {
+          setHands(saved);
+        }
+        storageReady.current = true;
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!storageReady.current) return;
+    const api = (window as unknown as {
+      electronAPI?: { saveHands?: (h: ParsedHand[]) => Promise<boolean> };
+    }).electronAPI;
+    if (api?.saveHands) {
+      api.saveHands(hands);
+    } else {
+      try {
+        localStorage.setItem('poker_analyzer_hands', JSON.stringify(hands));
+      } catch {
+        // Ignore quota errors in browser fallback
+      }
+    }
+  }, [hands]);
 
   const filteredHands = useMemo(() => filterHands(hands, filters), [hands, filters]);
   const graphSummary = useMemo(() => buildGraphSeries(filteredHands), [filteredHands]);
